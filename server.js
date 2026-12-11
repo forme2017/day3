@@ -42,23 +42,26 @@ app.get('/count',(req,res)=> {
 
 
 
+app.get('/rankings', (req, res) => {
+    const result = db.prepare('SELECT name, clicks FROM clicks ORDER BY clicks DESC').all();
 
-app.get('/rankings',(req,res)=> {
-    const result = db.prepare('select * from clicks').all()
-    // console.log(result)
-    //순위 계산해서  res하기
-    
-    //const array = result.map(item=>item.clicks); // 4
-    
-    
-    // 값 오름차순 (1 -> 3 -> 5)
-    const ascByValue = Object.fromEntries(
-    Object.entries(result).sort(([, a], [, b]) => a - b)
-    );
-    console.log(ascByValue)
-    res.send()
+    let current = 1;
 
-})
+    const rankings = result.map((item, index) => {
+        // 첫 번째 사람(index === 0)이 아니고, 앞사람과 클릭수가 다르면 등수를 현재 순서(index + 1)로 갱신  item= 데이터 그 자체, index가 인덱스 
+        if (index > 0 && item.clicks !== result[index - 1].clicks) {
+            current = index + 1;
+        }
+
+        return {
+            rank: current,
+            name: item.name,
+            clicks: item.clicks
+        };
+    });
+
+    res.send(rankings);
+});
 
 app.listen(4000,()=> {
     console.log('start server')
